@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Verdant – Urban Botanical</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/redux@4.2.1/dist/redux.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#061b0e',
+        'primary-container': '#1b3022',
+        'on-primary': '#ffffff',
+        'on-primary-container': '#819986',
+        secondary: '#56642b',
+        'secondary-container': '#d6e7a1',
+        'on-secondary-container': '#5a682f',
+        tertiary: '#2f0c00',
+        'tertiary-container': '#501b00',
+        'on-tertiary-container': '#d27d56',
+        surface: '#f9f9f9',
+        'surface-container': '#eeeeee',
+        'surface-container-low': '#f3f3f3',
+        'surface-container-high': '#e8e8e8',
+        'surface-container-lowest': '#ffffff',
+        'on-surface': '#1a1c1c',
+        'on-surface-variant': '#434843',
+        outline: '#737973',
+        'outline-variant': '#c3c8c1',
+        background: '#f9f9f9',
+        'inverse-surface': '#2f3131',
+        'inverse-primary': '#b4cdb8',
+        'primary-fixed': '#d0e9d4',
+        'primary-fixed-dim': '#b4cdb8',
+        error: '#ba1a1a',
+      },
+      fontFamily: {
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+      },
+      borderRadius: {
+        sm: '0.25rem',
+        DEFAULT: '0.5rem',
+        md: '0.75rem',
+        lg: '1rem',
+        xl: '1.5rem',
+        full: '9999px',
+      }
+    }
+  }
+}
+</script>
+<style>
+  body { background: #f9f9f9; font-family: 'Inter', sans-serif; }
+  .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; font-size: 24px; }
+  .hero-gradient { background: linear-gradient(to bottom, rgba(6,27,14,0.3) 0%, rgba(6,27,14,0.6) 100%); }
+  .card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(6,27,14,0.12); }
+  .nav-link { position: relative; }
+  .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1px; background: #061b0e; transition: width 0.3s ease; }
+  .nav-link:hover::after { width: 100%; }
+  .btn-primary { background: #061b0e; color: #fff; transition: all 0.2s ease; }
+  .btn-primary:hover { background: #1b3022; transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-outline { border: 1.5px solid #061b0e; color: #061b0e; transition: all 0.2s ease; }
+  .btn-outline:hover { background: #061b0e; color: #fff; }
+  .btn-terracotta { background: #d27d56; color: #fff; transition: all 0.2s ease; }
+  .btn-terracotta:hover { background: #c06c45; }
+  input:focus, select:focus { outline: none; border-color: #061b0e; box-shadow: 0 0 0 2px rgba(6,27,14,0.1); }
+  .chip { background: #d6e7a1; color: #5a682f; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 9999px; }
+  .chip-terracotta { background: #ffdbcd; color: #753413; }
+  .chip-sage { background: #d0e9d4; color: #364c3c; }
+  .step-active { background: #061b0e; color: #fff; }
+  .step-inactive { background: #eeeeee; color: #737973; border: 1.5px solid #c3c8c1; }
+  .radio-option { border: 1.5px solid #c3c8c1; border-radius: 0.75rem; cursor: pointer; transition: all 0.2s; }
+  .radio-option.selected { border-color: #061b0e; background: #f3f3f3; }
+  .qty-btn { width: 32px; height: 32px; border: 1.5px solid #c3c8c1; border-radius: 9999px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+  .qty-btn:hover { border-color: #061b0e; background: #061b0e; color: #fff; }
+  .size-btn { border: 1.5px solid #c3c8c1; border-radius: 0.5rem; padding: 8px 20px; cursor: pointer; transition: all 0.2s; font-size: 14px; }
+  .size-btn.active { background: #061b0e; color: #fff; border-color: #061b0e; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: #061b0e; color: #fff; padding: 12px 20px; border-radius: 0.75rem; font-size: 14px; z-index: 9999; animation: slideIn 0.3s ease; }
+  @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .overlay { position: fixed; inset: 0; background: rgba(6,27,14,0.4); z-index: 100; }
+  .drawer { position: fixed; top: 0; left: 0; height: 100%; width: 280px; background: #fff; z-index: 101; padding: 32px 24px; transform: translateX(-100%); transition: transform 0.3s ease; }
+  .drawer.open { transform: translateX(0); }
+  .progress-bar { height: 3px; background: #061b0e; transition: width 0.4s ease; }
+  .accordion-content { overflow: hidden; transition: max-height 0.3s ease; }
+  img { object-fit: cover; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── REDUX STORE ──────────────────────────────────────────────────────────────
+const cartReducer = (state = { items: [], toast: null }, action) => {
+  switch (action.type) {
+    case 'ADD_ITEM': {
+      const existing = state.items.find(i => i.id === action.payload.id && i.size === action.payload.size);
+      if (existing) {
+        return { ...state, items: state.items.map(i => i.id === action.payload.id && i.size === action.payload.size ? { ...i, qty: i.qty + 1 } : i) };
+      }
+      return { ...state, items: [...state.items, { ...action.payload, qty: 1 }] };
+    }
+    case 'REMOVE_ITEM':
+      return { ...state, items: state.items.filter(i => !(i.id === action.payload.id && i.size === action.payload.size)) };
+    case 'UPDATE_QTY': {
+      const { id, size, qty } = action.payload;
+      if (qty <= 0) return { ...state, items: state.items.filter(i => !(i.id === id && i.size === size)) };
+      return { ...state, items: state.items.map(i => i.id === id && i.size === size ? { ...i, qty } : i) };
+    }
+    case 'CLEAR_CART':
+      return { ...state, items: [] };
+    case 'SET_TOAST':
+      return { ...state, toast: action.payload };
+    default:
+      return state;
+  }
+};
+
+const store = Redux.createStore(cartReducer);
+const dispatch = store.dispatch;
+const getState = () => store.getState();
+
+// ── HOOK: useStore ────────────────────────────────────────────────────────────
+function useStore() {
+  const [state, setState] = useState(store.getState());
+  useEffect(() => {
+    const unsub = store.subscribe(() => setState(store.getState()));
+    return unsub;
+  }, []);
+  return state;
+}
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const PRODUCTS = [
+  { id: 1, name: 'Monstera Deliciosa', price: 85, originalPrice: 110, category: 'Indoor Plants', tag: 'Top Seller', tagColor: 'chip-sage', careLevel: 'Beginner Friendly', light: 'Bright Indirect', description: 'The iconic Swiss Cheese plant, known for its dramatic heart-shaped leaves and easy-care nature.', sizes: ['Small', 'Medium', 'Large'], image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC5ZRDW3jGy0bkLbNHEBaBBcwFxnPbSCiB1bVcR3bFDgLWmG0gKtlIFTJgVbgSiWgZp3bFR8n9M6d_LN5s7nJAyE9I6bVYd_Pf2MoTKrG6K5H7',
+    thumbs: [
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCYSX4QUqiw5-c93oFiCEhWUhA1GvRFl3TJuBolCxq7n2uO0s_NzVBXPpI64sWl0a1y-NOX3n8RtEp1BpYSz6f6_zBb8l50M2pJNEaT0JKA85Q',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuC5ZRDW3jGy0bkLbNHEBaBBcwFxnPbSCiB1bVcR3bFDgLWmG0gKtlIFTJgVbgSiWgZp3bFR8n9M6d_LN5s7nJAyE9I6bVYd_Pf2MoTKrG6K5H7',
+    ],
+    care: { light: 'Bright, indirect sunlight. Can tolerate some low light, but growth will be slower.', water: 'Water every 1–2 weeks, allowing soil to dry out between waterings.', humidity: 'Loves high humidity but does well in standard household conditions. Mist occasionally.' },
+    lightTag: 'MEDIUM TO HIGH', waterTag: 'MODERATE', humidityTag: '60% PREFERRED',
+  },
+  { id: 2, name: 'Fiddle Leaf Fig', price: 125, category: 'Indoor Plants', tag: 'Premium', tagColor: 'chip', careLevel: 'Moderate Care', light: 'Bright Indirect', description: 'A dramatic statement plant with large, waxy violin-shaped leaves perfect for bright spaces.', sizes: ['Small', 'Medium', 'Large'], image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDVDBJKGB4_hUoCxfeL1hLvGM5QMxdSkycNzoo7mUtnkIeHmreYkYmtQX5OYTjnGtc0xyzxYqHzdrC6HIG3nc5TcyxRZQVzkpg7-KOBo24X5qnxXg39YKFHhT1Pvtlpu7L2vRishU7NazkMLT39JfzJhrJmWv0MpPdrXVrlOiw5bIBkkAxL99DW9vjZwrH46swAHGiOUHxlJQ3VNKSK0_Br_X9MDSUrBuQFSLMN0la92VUomdmCidHdOkrK_jLSg9A0luBuBerPagL8', thumbs: [], care: { light: 'Needs bright indirect light; avoid direct sun.', water: 'Water when top 2 inches of soil are dry.', humidity: 'Prefers moderate to high humidity.' }, lightTag: 'BRIGHT INDIRECT', waterTag: 'LOW–MODERATE', humidityTag: '50% PREFERRED' },
+  { id: 3, name: 'Snake Plant Laurentii', price: 45, category: 'Indoor Plants', tag: 'Easy Care', tagColor: 'chip-terracotta', careLevel: 'Beginner Friendly', light: 'Low Light', description: 'Nearly indestructible and stylish, this architectural plant thrives on neglect.', sizes: ['Small', 'Medium', 'Large'], image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuArIglmdtVEMlUPf-blMRVSKFIWzEsge0CUCeb9UlxZjbnN8dV99Vz2kVCXTvKjuB7GouIccQ9642SAPuPxmhS5CgLbIy5-EPukRzc5C626vf9rrBvk_-CwqFMPlgLGDV4LfiDGpxiefuANfx3khIiQjbbErkZuOF-UrAmVEy31VOB5-zbmTDVKjpa5kw3eenRm6DWDFQzgmVeIcs1g9byPG5DOIp7WNftN-jSnHyD1SOv9swa0hEvnY5bcbWu3otpt4hBEsNfgZpAQ', thumbs: [], care: { light: 'Tolerates low light; grows best in indirect light.', water: 'Water every 2–6 weeks; drought tolerant.', humidity: 'Tolerates any humidity level.' }, lightTag: 'LOW LIGHT', waterTag: 'LOW', humidityTag: 'ANY' },
+  { id: 4, name: 'Marble Queen Pothos', price: 32, category: 'Indoor Plants', tag: 'Low Light', tagColor: 'chip', careLevel: 'Beginner Friendly', light: 'Low Light', description: 'A trailing beauty with stunning variegated leaves perfect for shelves and hanging baskets.', sizes: ['Small', 'Medium', 'Large'], image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCyt7MgqP25AevYOZtsg-8Z8vMpWXWDPKS6ezX03lnuhv1QwqDypcJF8Pdx__Da4oQGr84Ybb12TyoVZJEQUBdQsdL9ITifi1UXLo9kDZZoU1vO6zpLY3PzD3KJlMk5JwLSYBf7WvlUre1YLYoRLgWMbPkHAdx-vteRY8KwIv3dw7v5-p_UkF9OpHrUgXChoaDkz44LOj1mfaAeCLfy7WcJdYLsgUTcMcm0atp_H7bc9eDBoJKeBWH8ZvkNAbfXMVGfBf-buJ4dzwOx', thumbs: [], care: { light: 'Adapts to low light; variegation brightest in indirect light.', water: 'Water when top inch of soil is dry.', humidity: 'Tolerates average humidity.' }, lightTag: 'LOW–MEDIUM', waterTag: 'MODERATE', humidityTag: 'AVERAGE' },
+  { id: 5, name: 'Bird of Paradise', price: 95, category: 'Indoor Plants', tag: 'Statement Piece', tagColor: 'chip-terracotta', careLevel: 'Plant Enthusiast', light: 'Bright Indirect', description: 'A majestic tropical plant with enormous paddle-shaped leaves that commands attention.', sizes: ['Medium', 'Large'], image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCOHedprYW6179Xr22prr2FLHc0Cm92wH9dqliScbfBH7ON-etnen1I20vOFCL6WSddYkVweKBGamh55s9gm3IqPHtP0QyQIxove-JcvsG3k6IOIl5qvQ-GaZObcyfLadtnSrClPZbYInbQy8Vq1OBeVdbPVZG4jUP6IrILKOe0xU_3lTygXvop-X-W25b8rFjYaD8rgH0liMY5eHqpxa9iPqennMri1QGJhCRs_HK9k5G_odsx64VHyXsEVh8GnXM0PSp5gGEgI26N', thumbs: [], care: { light: 'Loves bright, direct light for a few hours daily.', water: 'Water every 1–2 weeks; allow soil to partially dry.', humidity: 'Prefers higher humidity.' }, lightTag: 'BRIGHT LIGHT', waterTag: 'MODERATE', humidityTag: '60%+' },
+  { id: 6, name: 'European Olive Tree', price: 110, category: 'Outdoor/Indoor', tag: 'New Arrival', tagColor: 'chip-sage', careLevel: 'Moderate Care', light: 'Direct Sun', description: 'Bring Mediterranean elegance indoors. Silvery-green foliage with ancient, sculptural trunks.', sizes: ['Medium', 'Large'], image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC5ZRDW3jGy0bkLbNHEBaBBcwFxnPbSCiB1bVcR3bFDgLWmG0gKtlIFTJgVbgSiWgZp3bFR8n9M6d_LN5s7nJAyE9I6bVYd_Pf2MoTKrG6K5H7', thumbs: [], care: { light: 'Full sun 6+ hours daily; can tolerate partial shade.', water: 'Deep watering every 2–3 weeks; drought tolerant once established.', humidity: 'Prefers low to moderate humidity.' }, lightTag: 'FULL SUN', waterTag: 'LOW', humidityTag: 'LOW–MODERATE' },
+  { id: 7, name: 'Essential Care Kit', price: 38, category: 'Care Kits', tag: 'Bundle', tagColor: 'chip', careLevel: null, light: null, description: 'Everything you need to keep your plants thriving — pruning shears, mister, soil probe, and fertilizer.', sizes: ['One Size'], image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCyt7MgqP25AevYOZtsg-8Z8vMpWXWDPKS6ezX03lnuhv1QwqDypcJF8Pdx__Da4oQGr84Ybb12TyoVZJEQUBdQsdL9ITifi1UXLo9kDZZoU1vO6zpLY3PzD3KJlMk5JwLSYBf7WvlUre1YLYoRLgWMbPkHAdx-vteRY8KwIv3dw7v5-p_UkF9OpHrUgXChoaDkz44LOj1mfaAeCLfy7WcJdYLsgUTcMcm0atp_H7bc9eDBoJKeBWH8ZvkNAbfXMVGfBf-buJ4dzwOx', thumbs: [], care: null },
+  { id: 8, name: 'Organic Foliage Food', price: 24, category: 'Care Kits', tag: 'Bestseller', tagColor: 'chip-sage', careLevel: null, light: null, description: 'A gentle, plant-based liquid fertilizer that promotes lush, green growth without harsh chemicals.', sizes: ['250ml', '500ml'], image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuArIglmdtVEMlUPf-blMRVSKFIWzEsge0CUCeb9UlxZjbnN8dV99Vz2kVCXTvKjuB7GouIccQ9642SAPuPxmhS5CgLbIy5-EPukRzc5C626vf9rrBvk_-CwqFMPlgLGDV4LfiDGpxiefuANfx3khIiQjbbErkZuOF-UrAmVEy31VOB5-zbmTDVKjpa5kw3eenRm6DWDFQzgmVeIcs1g9byPG5DOIp7WNftN-jSnHyD1SOv9swa0hEvnY5bcbWu3otpt4hBEsNfgZpAQ', thumbs: [], care: null },
+];
+
+const ACCESSORIES = [
+  { id: 101, name: 'Signature Mist Bottle', price: 32, desc: 'Antique Brass', image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDVDBJKGB4_hUoCxfeL1hLvGM5QMxdSkycNzoo7mUtnkIeHmreYkYmtQX5OYTjnGtc0xyzxYqHzdrC6HIG3nc5TcyxRZQVzkpg7-KOBo24X5qnxXg39YKFHhT1Pvtlpu7L2vRishU7NazkMLT39JfzJhrJmWv0MpPdrXVrlOiw5bIBkkAxL99DW9vjZwrH46swAHGiOUHxlJQ3VNKSK0_Br_X9MDSUrBuQFSLMN0la92VUomdmCidHdOkrK_jLSg9A0luBuBerPagL8' },
+  { id: 102, name: 'Precision Moisture Meter', price: 18, desc: 'Pro Grade', image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCOHedprYW6179Xr22prr2FLHc0Cm92wH9dqliScbfBH7ON-etnen1I20vOFCL6WSddYkVweKBGamh55s9gm3IqPHtP0QyQIxove-JcvsG3k6IOIl5qvQ-GaZObcyfLadtnSrClPZbYInbQy8Vq1OBeVdbPVZG4jUP6IrILKOe0xU_3lTygXvop-X-W25b8rFjYaD8rgH0liMY5eHqpxa9iPqennMri1QGJhCRs_HK9k5G_odsx64VHyXsEVh8GnXM0PSp5gGEgI26N' },
+  { id: 103, name: 'Botanical Leaf Shine', price: 15, desc: 'Natural Formula', image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCyt7MgqP25AevYOZtsg-8Z8vMpWXWDPKS6ezX03lnuhv1QwqDypcJF8Pdx__Da4oQGr84Ybb12TyoVZJEQUBdQsdL9ITifi1UXLo9kDZZoU1vO6zpLY3PzD3KJlMk5JwLSYBf7WvlUre1YLYoRLgWMbPkHAdx-vteRY8KwIv3dw7v5-p_UkF9OpHrUgXChoaDkz44LOj1mfaAeCLfy7WcJdYLsgUTcMcm0atp_H7bc9eDBoJKeBWH8ZvkNAbfXMVGfBf-buJ4dzwOx' },
+  { id: 104, name: 'Essential Care Kit', price: 38, desc: 'Complete Set', image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuArIglmdtVEMlUPf-blMRVSKFIWzEsge0CUCeb9UlxZjbnN8dV99Vz2kVCXTvKjuB7GouIccQ9642SAPuPxmhS5CgLbIy5-EPukRzc5C626vf9rrBvk_-CwqFMPlgLGDV4LfiDGpxiefuANfx3khIiQjbbErkZuOF-UrAmVEy31VOB5-zbmTDVKjpa5kw3eenRm6DWDFQzgmVeIcs1g9byPG5DOIp7WNftN-jSnHyD1SOv9swa0hEvnY5bcbWu3otpt4hBEsNfgZpAQ' },
+];
+
+// ── ROUTER (simple hash-based) ────────────────────────────────────────────────
+function useRouter() {
+  const [path, setPath] = useState(window.location.hash || '#/');
+  useEffect(() => {
+    const handler = () => setPath(window.location.hash || '#/');
+    window.addEventListener('hashchange', handler);
+    return () => window.removeEventListener('hashchange', handler);
+  }, []);
+  return path;
+}
+
+function navigate(hash) {
+  window.location.hash = hash;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── TOAST COMPONENT ───────────────────────────────────────────────────────────
+function Toast() {
+  const { toast } = useStore();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (toast) {
+      setVisible(true);
+      const t = setTimeout(() => { setVisible(false); dispatch({ type: 'SET_TOAST', payload: null }); }, 2500);
+      return () => clearTimeout(t);
+    }
+  }, [toast]);
+  if (!visible || !toast) return null;
+  return <div className="toast flex items-center gap-2"><span className="material-symbols-outlined" style={{fontSize:18}}>check_circle</span>{toast}</div>;
+}
+
+// ── NAVBAR ────────────────────────────────────────────────────────────────────
+function Navbar({ onMenuOpen }) {
+  const { items } = useStore();
+  const cartCount = items.reduce((s, i) => s + i.qty, 0);
+  return (
+    <header className="sticky top-0 z-50 bg-surface border-b border-outline-variant">
+      <div className="max-w-6xl mx-auto px-5 md:px-16 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button onClick={onMenuOpen} className="text-primary hover:opacity-70 transition-opacity">
+            <span className="material-symbols-outlined">menu</span>
+          </button>
+          <button onClick={() => navigate('#/')} className="font-serif font-bold text-2xl text-primary tracking-tight">Verdant</button>
+        </div>
+        <nav className="hidden md:flex gap-8">
+          {['Shop', 'Indoor Plants', 'Care Kits', 'Plant Stylist'].map(n => (
+            <button key={n} onClick={() => navigate(n === 'Shop' || n === 'Indoor Plants' ? '#/shop' : '#/')} className="nav-link text-xs font-semibold tracking-widest uppercase text-on-surface-variant hover:text-primary transition-colors">{n}</button>
+          ))}
+        </nav>
+        <div className="flex items-center gap-4">
+          <button onClick={() => navigate('#/shop')} className="text-primary hover:opacity-70 transition-opacity">
+            <span className="material-symbols-outlined">search</span>
+          </button>
+          <button onClick={() => navigate('#/cart')} className="relative text-primary hover:opacity-70 transition-opacity">
+            <span className="material-symbols-outlined">shopping_bag</span>
+            {cartCount > 0 && <span className="absolute -top-1 -right-1 bg-secondary text-white text-xs w-4 h-4 rounded-full flex items-center justify-center font-bold">{cartCount}</span>}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+// ── DRAWER MENU ───────────────────────────────────────────────────────────────
+function DrawerMenu({ open, onClose }) {
+  return (
+    <>
+      {open && <div className="overlay" onClick={onClose}/>}
+      <div className={`drawer ${open ? 'open' : ''}`}>
+        <div className="flex justify-between items-center mb-8">
+          <span className="font-serif font-bold text-2xl text-primary">Verdant</span>
+          <button onClick={onClose}><span className="material-symbols-outlined">close</span></button>
+        </div>
+        <nav className="flex flex-col gap-6">
+          {[['#/', 'Home'], ['#/shop', 'Shop All'], ['#/shop', 'Indoor Plants'], ['#/shop', 'Care Kits'], ['#/', 'About']].map(([href, label]) => (
+            <button key={label} onClick={() => { navigate(href); onClose(); }} className="text-left font-serif text-xl text-primary hover:opacity-70">{label}</button>
+          ))}
+        </nav>
+        <div className="mt-auto pt-8 border-t border-outline-variant mt-8">
+          <p className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Follow Us</p>
+          <div className="flex gap-4 mt-3">
+            {['instagram', 'pinterest'].map(n => <span key={n} className="text-xs text-on-surface-variant capitalize">{n}</span>)}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ── FOOTER ────────────────────────────────────────────────────────────────────
+function Footer() {
+  return (
+    <footer className="bg-inverse-surface text-white mt-24">
+      <div className="max-w-6xl mx-auto px-5 md:px-16 py-16 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="col-span-2 md:col-span-1">
+          <p className="font-serif font-bold text-2xl mb-3">Verdant</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Cultivating natural elegance for the modern urban dweller since 2016.</p>
+        </div>
+        {[
+          { title: 'SHOP', links: ['Indoor Plants', 'Care Kits', 'Ceramics', 'Gift Cards'] },
+          { title: 'ABOUT', links: ['Our Story', 'Sustainability', 'Journal', 'Press'] },
+          { title: 'SUPPORT', links: ['Shipping Info', 'Returns Policy', 'Contact Us', 'FAQ'] },
+        ].map(col => (
+          <div key={col.title}>
+            <p className="text-xs font-semibold tracking-widest mb-4 text-gray-400">{col.title}</p>
+            <ul className="space-y-2">{col.links.map(l => <li key={l}><span className="text-sm text-gray-300 hover:text-white cursor-pointer transition-colors">{l}</span></li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-gray-700">
+        <div className="max-w-6xl mx-auto px-5 md:px-16 py-4 flex flex-col md:flex-row justify-between items-center gap-2">
+          <p className="text-xs text-gray-500">© 2024 Verdant Botanical Co. All rights reserved.</p>
+          <div className="flex gap-6">
+            {['Privacy Policy', 'Terms of Service', 'Shipping & Returns'].map(l => <span key={l} className="text-xs text-gray-500 cursor-pointer hover:text-gray-300">{l}</span>)}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ── PRODUCT CARD ──────────────────────────────────────────────────────────────
+function ProductCard({ product }) {
+  const handleAdd = (e) => {
+    e.stopPropagation();
+    dispatch({ type: 'ADD_ITEM', payload: { id: product.id, name: product.name, price: product.price, image: product.image, size: product.sizes[0] } });
+    dispatch({ type: 'SET_TOAST', payload: `${product.name} added to cart` });
+  };
+  return (
+    <div className="group cursor-pointer" onClick={() => navigate(`#/product/${product.id}`)}>
+      <div className="relative overflow-hidden rounded-lg bg-white mb-4 card-hover" style={{aspectRatio:'4/5'}}>
+        <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+        {product.tag && <span className={`chip absolute top-3 left-3 ${product.tagColor}`}>{product.tag}</span>}
+        <button onClick={handleAdd} className="absolute bottom-4 right-4 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:scale-110 shadow-lg">
+          <span className="material-symbols-outlined" style={{fontSize:18}}>add</span>
+        </button>
+      </div>
+      {product.light && <span className="chip text-xs mb-2 inline-block">{product.light.toUpperCase()}</span>}
+      <h3 className="font-serif font-semibold text-lg text-primary">{product.name}</h3>
+      <div className="flex items-center gap-2 mt-1">
+        <span className="text-primary font-semibold">${product.price}.00</span>
+        {product.originalPrice && <span className="text-sm text-on-surface-variant line-through">${product.originalPrice}.00</span>}
+      </div>
+    </div>
+  );
+}
+
+// ── HOME PAGE ─────────────────────────────────────────────────────────────────
+function HomePage() {
+  return (
+    <div>
+      {/* HERO */}
+      <section className="relative h-[85vh] overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5ZRDW3jGy0bkLbNHEBaBBcwFxnPbSCiB1bVcR3bFDgLWmG0gKtlIFTJgVbgSiWgZp3bFR8n9M6d_LN5s7nJAyE9I6bVYd_Pf2MoTKrG6K5H7" alt="Hero plant" className="w-full h-full object-cover"/>
+        <div className="hero-gradient absolute inset-0"/>
+        <div className="absolute bottom-16 left-5 md:left-16 max-w-lg">
+          <p className="text-xs font-semibold tracking-widest text-primary-fixed-dim uppercase mb-3">Established in the City</p>
+          <h1 className="font-serif font-bold text-white leading-tight mb-4" style={{fontSize:'clamp(2rem,5vw,3.5rem)'}}>Bring the serenity of the greenhouse into your living space.</h1>
+          <p className="text-white/80 mb-8 text-base leading-relaxed">Verdant curates rare and resilient botanical companions designed for the modern interior.</p>
+          <div className="flex gap-3 flex-wrap">
+            <button onClick={() => navigate('#/shop')} className="btn-primary px-8 py-3 rounded-lg text-sm font-semibold tracking-wide">Shop Arrivals</button>
+            <button className="btn-outline px-8 py-3 rounded-lg text-sm font-semibold tracking-wide bg-white/10 border-white/60 text-white hover:bg-white hover:text-primary">Learn Care</button>
+          </div>
+        </div>
+      </section>
+
+      {/* NEW ARRIVALS */}
+      <section className="max-w-6xl mx-auto px-5 md:px-16 py-24">
+        <div className="flex justify-between items-end mb-10">
+          <div>
+            <h2 className="font-serif font-semibold text-3xl text-primary mb-1">New Arrivals</h2>
+            <p className="text-on-surface-variant text-sm">Recently sourced, meticulously cared for.</p>
+          </div>
+          <button onClick={() => navigate('#/shop')} className="nav-link text-xs font-semibold tracking-widest uppercase text-primary">View All</button>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {PRODUCTS.slice(0, 4).map(p => <ProductCard key={p.id} product={p}/>)}
+        </div>
+      </section>
+
+      {/* CURATED COLLECTIONS */}
+      <section className="max-w-6xl mx-auto px-5 md:px-16 pb-24">
+        <h2 className="font-serif font-semibold text-3xl text-primary text-center mb-2">Curated Collections</h2>
+        <p className="text-on-surface-variant text-sm text-center mb-10">Tailored for your specific environment.</p>
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="relative rounded-xl overflow-hidden h-80 cursor-pointer group" onClick={() => navigate('#/shop')}>
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCyt7MgqP25AevYOZtsg-8Z8vMpWXWDPKS6ezX03lnuhv1QwqDypcJF8Pdx__Da4oQGr84Ybb12TyoVZJEQUBdQsdL9ITifi1UXLo9kDZZoU1vO6zpLY3PzD3KJlMk5JwLSYBf7WvlUre1YLYoRLgWMbPkHAdx-vteRY8KwIv3dw7v5-p_UkF9OpHrUgXChoaDkz44LOj1mfaAeCLfy7WcJdYLsgUTcMcm0atp_H7bc9eDBoJKeBWH8ZvkNAbfXMVGfBf-buJ4dzwOx" alt="Indoor Forest" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent"/>
+            <div className="absolute bottom-6 left-6">
+              <h3 className="font-serif font-bold text-2xl text-white mb-1">The Indoor Forest</h3>
+              <p className="text-white/80 text-sm mb-4">Transform any corner into a lush escape with our heavy-foliage selections.</p>
+              <button className="btn-outline border-white text-white hover:bg-white hover:text-primary px-5 py-2 rounded-lg text-xs font-semibold tracking-wide">Explore Collection</button>
+            </div>
+          </div>
+          <div className="relative rounded-xl overflow-hidden h-80 cursor-pointer group" onClick={() => navigate('#/shop')}>
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuArIglmdtVEMlUPf-blMRVSKFIWzEsge0CUCeb9UlxZjbnN8dV99Vz2kVCXTvKjuB7GouIccQ9642SAPuPxmhS5CgLbIy5-EPukRzc5C626vf9rrBvk_-CwqFMPlgLGDV4LfiDGpxiefuANfx3khIiQjbbErkZuOF-UrAmVEy31VOB5-zbmTDVKjpa5kw3eenRm6DWDFQzgmVeIcs1g9byPG5DOIp7WNftN-jSnHyD1SOv9swa0hEvnY5bcbWu3otpt4hBEsNfgZpAQ" alt="Pet Safe" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+            <div style={{background:'linear-gradient(to top,rgba(80,27,0,0.85),rgba(80,27,0,0.1))'}} className="absolute inset-0"/>
+            <div className="absolute bottom-6 left-6">
+              <h3 className="font-serif font-bold text-2xl text-white mb-1">Pet-Safe</h3>
+              <p className="text-white/80 text-sm mb-4">Non-toxic greenery for homes with curious friends.</p>
+              <button className="btn-outline border-white text-white hover:bg-white hover:text-primary px-5 py-2 rounded-lg text-xs font-semibold tracking-wide">View Pet-Safe</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* JOURNAL */}
+      <section className="max-w-6xl mx-auto px-5 md:px-16 pb-24">
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <p className="text-xs font-semibold tracking-widest uppercase text-secondary mb-3">The Verdant Journal</p>
+            <h2 className="font-serif font-semibold text-3xl text-primary mb-4">Care for your companions</h2>
+            <p className="text-on-surface-variant leading-relaxed mb-8">Our experts share seasonal tips, watering rituals, and the science behind soil health. Learn to nurture as much as you decorate.</p>
+            <div className="space-y-4 mb-8">
+              {[['The Art of Repotting: A Spring Ritual', 'March 24, 2024'], ['Low-Light Champions for North Windows', 'February 12, 2024']].map(([title, date], i) => (
+                <div key={i} className="flex gap-4 items-start py-3 border-b border-outline-variant">
+                  <span className="text-xs font-bold text-on-surface-variant mt-1">{String(i+1).padStart(2,'0')}</span>
+                  <div>
+                    <p className="font-serif text-primary font-medium cursor-pointer hover:opacity-70">{title}</p>
+                    <p className="text-xs text-on-surface-variant mt-1">{date}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button className="nav-link text-xs font-semibold tracking-widest uppercase text-primary">Read All Articles</button>
+          </div>
+          <div className="rounded-xl overflow-hidden h-80">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCOHedprYW6179Xr22prr2FLHc0Cm92wH9dqliScbfBH7ON-etnen1I20vOFCL6WSddYkVweKBGamh55s9gm3IqPHtP0QyQIxove-JcvsG3k6IOIl5qvQ-GaZObcyfLadtnSrClPZbYInbQy8Vq1OBeVdbPVZG4jUP6IrILKOe0xU_3lTygXvop-X-W25b8rFjYaD8rgH0liMY5eHqpxa9iPqennMri1QGJhCRs_HK9k5G_odsx64VHyXsEVh8GnXM0PSp5gGEgI26N" alt="Care" className="w-full h-full object-cover"/>
+          </div>
+        </div>
+      </section>
+
+      {/* NEWSLETTER */}
+      <section className="bg-primary-container py-20">
+        <div className="max-w-xl mx-auto px-5 text-center">
+          <h2 className="font-serif font-bold text-3xl text-white mb-3">Join the Verdant Circle</h2>
+          <p className="text-on-primary-container text-sm leading-relaxed mb-8">Subscribe for exclusive first access to rare drops, care guides, and local workshop invites.</p>
+          <div className="flex gap-2">
+            <input type="email" placeholder="Email Address" className="flex-1 px-4 py-3 rounded-lg text-sm bg-white/10 border border-white/20 text-white placeholder-white/50 focus:bg-white/20"/>
+            <button className="px-6 py-3 bg-secondary text-white rounded-lg text-sm font-semibold hover:bg-on-secondary-container transition-colors">Subscribe</button>
+          </div>
+        </div>
+      </section>
+
+      <Footer/>
+    </div>
+  );
+}
+
+// ── SHOP PAGE ─────────────────────────────────────────────────────────────────
+function ShopPage() {
+  const [filters, setFilters] = useState({ careLevel: [], light: [], priceMax: 500 });
+  const [sortBy, setSortBy] = useState('Featured');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filtered = PRODUCTS.filter(p => {
+    if (searchTerm && !p.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+    if (filters.careLevel.length && !filters.careLevel.includes(p.careLevel)) return false;
+    if (filters.light.length && !filters.light.includes(p.light)) return false;
+    if (p.price > filters.priceMax) return false;
+    return true;
+  }).sort((a, b) => {
+    if (sortBy === 'Price: Low') return a.price - b.price;
+    if (sortBy === 'Price: High') return b.price - a.price;
+    if (sortBy === 'Name') return a.name.localeCompare(b.name);
+    return 0;
+  });
+
+  const toggleFilter = (key, val) => {
+    setFilters(f => ({ ...f, [key]: f[key].includes(val) ? f[key].filter(x => x !== val) : [...f[key], val] }));
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto px-5 md:px-16 py-10">
+      <div className="mb-8">
+        <h1 className="font-serif font-bold text-4xl text-primary mb-2">Indoor Plants</h1>
+        <p className="text-on-surface-variant">Elevate your living space with our curated collection of botanical wonders.</p>
+      </div>
+      <div className="relative mb-8">
+        <span className="material-symbols-outlined absolute left-4 top-3.5 text-on-surface-variant" style={{fontSize:20}}>search</span>
+        <input value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Search for your next botanical companion..." className="w-full pl-12 pr-4 py-3.5 border border-outline-variant rounded-lg bg-white text-sm focus:border-primary"/>
+      </div>
+      <div className="flex flex-col md:flex-row gap-10">
+        {/* Sidebar Filters */}
+        <aside className="w-full md:w-52 flex-shrink-0">
+          {/* Size */}
+          <div className="mb-8">
+            <p className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-3">Care Level</p>
+            {['Beginner Friendly', 'Moderate Care', 'Plant Enthusiast'].map(v => (
+              <label key={v} className="flex items-center gap-2 text-sm text-on-surface py-1.5 cursor-pointer">
+                <input type="checkbox" checked={filters.careLevel.includes(v)} onChange={() => toggleFilter('careLevel', v)} className="rounded border-outline-variant accent-primary"/>
+                {v}
+              </label>
+            ))}
+          </div>
+          <div className="mb-8">
+            <p className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-3">Light</p>
+            {['Low Light', 'Bright Indirect', 'Direct Sun'].map(v => (
+              <label key={v} className="flex items-center gap-2 text-sm text-on-surface py-1.5 cursor-pointer">
+                <input type="checkbox" checked={filters.light.includes(v)} onChange={() => toggleFilter('light', v)} className="rounded border-outline-variant accent-primary"/>
+                {v}
+              </label>
+            ))}
+          </div>
+          <div className="mb-8">
+            <p className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-3">Price</p>
+            <input type="range" min={20} max={500} value={filters.priceMax} onChange={e => setFilters(f => ({ ...f, priceMax: +e.target.value }))} className="w-full accent-primary"/>
+            <div className="flex justify-between text-xs text-on-surface-variant mt-1"><span>$20</span><span>${filters.priceMax}+</span></div>
+          </div>
+        </aside>
+        {/* Product Grid */}
+        <div className="flex-1">
+          <div className="flex justify-between items-center mb-6">
+            <p className="text-sm text-on-surface-variant">Showing {filtered.length} of {PRODUCTS.length} products</p>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-on-surface-variant">Sort By:</span>
+              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="text-sm border border-outline-variant rounded px-2 py-1.5 bg-white">
+                {['Featured','Price: Low','Price: High','Name'].map(o => <option key={o}>{o}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+            {filtered.map(p => <ProductCard key={p.id} product={p}/>)}
+          </div>
+          {filtered.length === 0 && <p className="text-center text-on-surface-variant py-16">No plants match your filters.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── PRODUCT DETAIL PAGE ───────────────────────────────────────────────────────
+function ProductPage({ id }) {
+  const product = PRODUCTS.find(p => p.id === parseInt(id));
+  const [selectedSize, setSelectedSize] = useState(product?.sizes[0] || '');
+  const [activeImg, setActiveImg] = useState(0);
+  const [openAccordion, setOpenAccordion] = useState(null);
+  const related = PRODUCTS.filter(p => p.id !== product?.id).slice(0, 4);
+
+  if (!product) return <div className="text-center py-24"><p>Product not found.</p><button onClick={() => navigate('#/shop')} className="btn-primary px-6 py-2 rounded-lg mt-4">Back to Shop</button></div>;
+
+  const allImgs = [product.image, ...(product.thumbs || [])].filter(Boolean);
+
+  const handleAdd = () => {
+    dispatch({ type: 'ADD_ITEM', payload: { id: product.id, name: product.name, price: product.price, image: product.image, size: selectedSize } });
+    dispatch({ type: 'SET_TOAST', payload: `${product.name} (${selectedSize}) added to cart` });
+  };
+
+  return (
+    <div>
+      {/* Breadcrumb */}
+      <div className="max-w-6xl mx-auto px-5 md:px-16 py-4 flex items-center gap-2 text-xs text-on-surface-variant">
+        <button onClick={() => navigate('#/shop')} className="hover:text-primary">Shop</button>
+        <span>›</span><span>Indoor Plants</span>
+        <span>›</span><span className="text-primary font-medium">{product.name}</span>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-5 md:px-16 pb-16">
+        <div className="grid md:grid-cols-2 gap-12">
+          {/* Images */}
+          <div>
+            <div className="rounded-xl overflow-hidden bg-white mb-4" style={{aspectRatio:'4/5'}}>
+              <img src={allImgs[activeImg] || product.image} alt={product.name} className="w-full h-full object-cover"/>
+            </div>
+            {allImgs.length > 1 && (
+              <div className="flex gap-3">
+                {allImgs.map((img, i) => (
+                  <button key={i} onClick={() => setActiveImg(i)} className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors ${activeImg === i ? 'border-primary' : 'border-transparent'}`}>
+                    <img src={img} alt="" className="w-full h-full object-cover"/>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          {/* Info */}
+          <div className="py-4">
+            {product.tag && <span className={`chip ${product.tagColor} mb-4 inline-block`}>{product.tag}</span>}
+            <h1 className="font-serif font-bold text-4xl text-primary mb-3">{product.name}</h1>
+            <p className="text-on-surface-variant leading-relaxed mb-5">{product.description}</p>
+            <div className="flex items-center gap-3 mb-6">
+              <span className="font-bold text-2xl text-primary">${product.price}.00</span>
+              {product.originalPrice && <span className="text-on-surface-variant line-through text-base">${product.originalPrice}.00</span>}
+              <span className="chip-sage chip ml-2">In Stock</span>
+            </div>
+            {/* Size */}
+            <div className="mb-6">
+              <p className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-3">Select Size</p>
+              <div className="flex gap-2 flex-wrap">
+                {product.sizes.map(s => (
+                  <button key={s} onClick={() => setSelectedSize(s)} className={`size-btn ${selectedSize === s ? 'active' : ''}`}>{s}</button>
+                ))}
+              </div>
+            </div>
+            {/* CTAs */}
+            <div className="flex flex-col gap-3 mb-8">
+              <button onClick={handleAdd} className="btn-primary w-full py-4 rounded-lg font-semibold text-sm tracking-wide">Add to Cart</button>
+              <button className="btn-terracotta w-full py-4 rounded-lg font-semibold text-sm tracking-wide">Buy Now</button>
+            </div>
+            {/* Accordions */}
+            {[['Shipping Information', 'Free eco-standard shipping on orders over $75. Standard delivery 3–5 business days. Express available at checkout.'],
+              ['Returns & Guarantee', '30-day happiness guarantee. If your plant arrives damaged, we\'ll replace it for free. Live plants are final sale after 30 days.']].map(([title, content]) => (
+              <div key={title} className="border-t border-outline-variant">
+                <button onClick={() => setOpenAccordion(openAccordion === title ? null : title)} className="w-full flex justify-between items-center py-4 text-sm font-medium text-on-surface hover:text-primary">
+                  {title}
+                  <span className="material-symbols-outlined" style={{fontSize:20}}>{openAccordion === title ? 'expand_less' : 'expand_more'}</span>
+                </button>
+                {openAccordion === title && <div className="pb-4 text-sm text-on-surface-variant leading-relaxed">{content}</div>}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* CARE GUIDE */}
+        {product.care && (
+          <section className="mt-24">
+            <h2 className="font-serif font-semibold text-3xl text-primary text-center mb-2">Plant Care Guide</h2>
+            <div className="w-12 h-0.5 bg-secondary-container mx-auto mb-12"></div>
+            <div className="bg-surface-container-low rounded-xl p-8 grid md:grid-cols-3 gap-8">
+              {[
+                { icon: 'light_mode', title: 'Light Requirements', content: product.care.light, tag: product.lightTag },
+                { icon: 'water_drop', title: 'Watering Needs', content: product.care.water, tag: product.waterTag },
+                { icon: 'humidity_percentage', title: 'Humidity Levels', content: product.care.humidity, tag: product.humidityTag },
+              ].map(({ icon, title, content, tag }) => (
+                <div key={title} className="text-center">
+                  <div className="w-14 h-14 rounded-full border border-outline-variant flex items-center justify-center mx-auto mb-4">
+                    <span className="material-symbols-outlined text-on-surface-variant" style={{fontSize:24}}>{icon}</span>
+                  </div>
+                  <p className="text-sm font-semibold text-on-surface mb-2">{title}</p>
+                  <p className="text-sm text-on-surface-variant leading-relaxed mb-3">{content}</p>
+                  <span className="chip text-xs">{tag}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* YOU MIGHT ALSO LIKE */}
+        <section className="mt-24">
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="font-serif font-semibold text-2xl text-primary">You Might Also Like</h2>
+            <button onClick={() => navigate('#/shop')} className="nav-link text-xs font-semibold tracking-widest uppercase text-primary">View All</button>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {related.map(p => <ProductCard key={p.id} product={p}/>)}
+          </div>
+        </section>
+      </div>
+      <Footer/>
+    </div>
+  );
+}
+
+// ── CART PAGE ─────────────────────────────────────────────────────────────────
+function CartPage() {
+  const { items } = useStore();
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const shipping = subtotal > 75 ? 0 : 15;
+  const tax = +(subtotal * 0.085).toFixed(2);
+  const total = subtotal + shipping + tax;
+
+  if (items.length === 0) return (
+    <div className="max-w-xl mx-auto px-5 py-24 text-center">
+      <div className="w-20 h-20 rounded-full bg-primary-fixed mx-auto flex items-center justify-center mb-6">
+        <span className="material-symbols-outlined text-primary" style={{fontSize:32}}>local_florist</span>
+      </div>
+      <h2 className="font-serif font-bold text-3xl text-primary mb-3">Your Garden Cart is Empty</h2>
+      <p className="text-on-surface-variant mb-8">Discover our curated collection of plants and add some greenery to your home.</p>
+      <button onClick={() => navigate('#/shop')} className="btn-primary px-8 py-3 rounded-lg font-semibold text-sm">Start Shopping</button>
+    </div>
+  );
+
+  return (
+    <div className="max-w-6xl mx-auto px-5 md:px-16 py-10">
+      <h1 className="font-serif font-bold text-4xl text-primary mb-2">Your Garden Cart</h1>
+      <p className="text-on-surface-variant mb-10">Review your selection of greenery before checkout.</p>
+      <div className="grid md:grid-cols-3 gap-10">
+        {/* Items */}
+        <div className="md:col-span-2 space-y-6">
+          {items.map(item => (
+            <div key={`${item.id}-${item.size}`} className="flex gap-5 pb-6 border-b border-outline-variant">
+              <div className="w-24 h-24 rounded-lg overflow-hidden flex-shrink-0 bg-white cursor-pointer" onClick={() => navigate(`#/product/${item.id}`)}>
+                <img src={item.image} alt={item.name} className="w-full h-full object-cover"/>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-serif font-semibold text-primary text-lg cursor-pointer hover:opacity-70" onClick={() => navigate(`#/product/${item.id}`)}>{item.name}</h3>
+                    <p className="text-sm text-on-surface-variant">Size: {item.size}</p>
+                  </div>
+                  <span className="font-bold text-primary">${(item.price * item.qty).toFixed(2)}</span>
+                </div>
+                <div className="flex items-center justify-between mt-4">
+                  <div className="flex items-center gap-3">
+                    <button className="qty-btn" onClick={() => dispatch({ type: 'UPDATE_QTY', payload: { id: item.id, size: item.size, qty: item.qty - 1 } })}>
+                      <span className="material-symbols-outlined" style={{fontSize:16}}>remove</span>
+                    </button>
+                    <span className="font-semibold text-sm w-6 text-center">{item.qty}</span>
+                    <button className="qty-btn" onClick={() => dispatch({ type: 'UPDATE_QTY', payload: { id: item.id, size: item.size, qty: item.qty + 1 } })}>
+                      <span className="material-symbols-outlined" style={{fontSize:16}}>add</span>
+                    </button>
+                  </div>
+                  <button onClick={() => dispatch({ type: 'REMOVE_ITEM', payload: { id: item.id, size: item.size } })} className="flex items-center gap-1 text-xs text-on-surface-variant hover:text-error transition-colors">
+                    <span className="material-symbols-outlined" style={{fontSize:16}}>delete</span>Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {/* Order Summary */}
+        <aside>
+          <div className="bg-surface-container-low rounded-xl p-7 sticky top-24">
+            <h3 className="font-serif font-semibold text-xl text-primary mb-6">Order Summary</h3>
+            <div className="space-y-3 border-b border-outline-variant pb-5 mb-5">
+              <div className="flex justify-between text-sm"><span className="text-on-surface-variant">Subtotal</span><span className="font-semibold">${subtotal.toFixed(2)}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-on-surface-variant">Estimated Shipping</span><span className={`font-semibold ${shipping === 0 ? 'text-secondary' : ''}`}>{shipping === 0 ? 'Free' : `$${shipping}.00`}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-on-surface-variant">Tax</span><span className="font-semibold">${tax}</span></div>
+            </div>
+            {shipping === 0 && <p className="text-xs text-secondary font-medium mb-4 flex items-center gap-1"><span className="material-symbols-outlined" style={{fontSize:14}}>check_circle</span>Free eco-shipping applied!</p>}
+            {shipping > 0 && subtotal < 75 && <p className="text-xs text-on-surface-variant mb-4">Add ${(75 - subtotal).toFixed(2)} more for free eco-shipping</p>}
+            <div className="flex justify-between mb-6">
+              <span className="font-serif font-semibold text-xl text-primary">Total</span>
+              <span className="font-serif font-bold text-xl text-primary">${total.toFixed(2)}</span>
+            </div>
+            <button onClick={() => navigate('#/checkout')} className="btn-primary w-full py-4 rounded-lg font-semibold text-sm tracking-wide mb-3">Secure Checkout</button>
+            <div className="flex items-center justify-center gap-1.5 text-xs text-on-surface-variant"><span className="material-symbols-outlined" style={{fontSize:14}}>lock</span>Encrypted & Secure Payment</div>
+            <div className="mt-6 pt-6 border-t border-outline-variant">
+              <p className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-3">Promo Code</p>
+              <div className="flex gap-2">
+                <input placeholder="Enter code" className="flex-1 border border-outline-variant rounded px-3 py-2 text-sm bg-white"/>
+                <button className="btn-outline px-3 py-2 rounded text-sm font-semibold">Apply</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* Upsell */}
+      <section className="mt-20">
+        <h2 className="font-serif font-semibold text-2xl text-primary mb-2">Enhance Your Garden</h2>
+        <p className="text-on-surface-variant text-sm mb-8">Essentials curated for your new plants.</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {ACCESSORIES.map(acc => (
+            <div key={acc.id} className="group cursor-pointer">
+              <div className="aspect-square bg-white rounded-lg overflow-hidden mb-3 relative card-hover">
+                <img src={acc.image} alt={acc.name} className="w-full h-full object-cover"/>
+                <button onClick={() => { dispatch({ type: 'ADD_ITEM', payload: { id: acc.id, name: acc.name, price: acc.price, image: acc.image, size: 'One Size' } }); dispatch({ type: 'SET_TOAST', payload: `${acc.name} added` }); }} className="absolute bottom-3 right-3 w-9 h-9 bg-primary text-white rounded-full items-center justify-center hidden group-hover:flex">
+                  <span className="material-symbols-outlined" style={{fontSize:16}}>add</span>
+                </button>
+              </div>
+              <p className="font-serif font-medium text-primary">{acc.name}</p>
+              <p className="text-sm text-on-surface-variant">${acc.price}.00</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ── CHECKOUT PAGE ─────────────────────────────────────────────────────────────
+function CheckoutPage() {
+  const { items } = useStore();
+  const [step, setStep] = useState(1);
+  const [shippingMethod, setShippingMethod] = useState('eco');
+  const [form, setForm] = useState({ firstName: '', lastName: '', address: '', city: '', state: '', zip: '', save: false });
+  const [payment, setPayment] = useState({ card: '', name: '', expiry: '', cvv: '' });
+  const [orderPlaced, setOrderPlaced] = useState(false);
+
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const shippingCost = shippingMethod === 'express' ? 15 : 0;
+  const tax = +(subtotal * 0.085).toFixed(2);
+  const total = subtotal + shippingCost + tax;
+
+  const steps = ['Shipping', 'Payment', 'Review'];
+
+  if (orderPlaced) return (
+    <div className="max-w-lg mx-auto px-5 py-24 text-center">
+      <div className="w-20 h-20 rounded-full bg-primary-fixed mx-auto flex items-center justify-center mb-6">
+        <span className="material-symbols-outlined text-primary" style={{fontSize:36}}>check_circle</span>
+      </div>
+      <h2 className="font-serif font-bold text-3xl text-primary mb-3">Order Confirmed!</h2>
+      <p className="text-on-surface-variant mb-2">Thank you for growing with us, {form.firstName || 'friend'}.</p>
+      <p className="text-on-surface-variant mb-8 text-sm">Your botanical companions are being carefully packaged. Expect delivery in 3–5 business days.</p>
+      <div className="bg-primary-fixed rounded-xl p-6 mb-8">
+        <p className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-3">Order Summary</p>
+        {items.map(i => <div key={`${i.id}-${i.size}`} className="flex justify-between text-sm py-1.5"><span>{i.name} × {i.qty}</span><span>${(i.price * i.qty).toFixed(2)}</span></div>)}
+        <div className="border-t border-outline-variant mt-3 pt-3 flex justify-between font-bold text-primary"><span>Total</span><span>${total.toFixed(2)}</span></div>
+      </div>
+      <button onClick={() => { dispatch({ type: 'CLEAR_CART' }); navigate('#/'); }} className="btn-primary px-8 py-3 rounded-lg font-semibold text-sm">Continue Shopping</button>
+    </div>
+  );
+
+  if (items.length === 0) return (
+    <div className="text-center py-24"><p className="text-on-surface-variant mb-4">Your cart is empty.</p><button onClick={() => navigate('#/shop')} className="btn-primary px-6 py-3 rounded-lg">Shop Now</button></div>
+  );
+
+  return (
+    <div className="max-w-6xl mx-auto px-5 md:px-16 py-10">
+      {/* Step Indicator */}
+      <div className="flex justify-center items-center gap-2 mb-12">
+        {steps.map((s, i) => (
+          <React.Fragment key={s}>
+            <div className="flex flex-col items-center gap-1">
+              <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${step > i + 1 ? 'bg-secondary text-white' : step === i + 1 ? 'step-active' : 'step-inactive'}`}>
+                {step > i + 1 ? <span className="material-symbols-outlined" style={{fontSize:16}}>check</span> : i + 1}
+              </div>
+              <span className={`text-xs font-medium ${step === i + 1 ? 'text-primary' : 'text-on-surface-variant'}`}>{s}</span>
+            </div>
+            {i < 2 && <div className={`h-px flex-1 mx-1 mb-5 ${step > i + 1 ? 'bg-secondary' : 'bg-outline-variant'}`} style={{maxWidth:100}}/>}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-10">
+        {/* Left: Form */}
+        <div className="md:col-span-2">
+          {step === 1 && (
+            <div>
+              <h2 className="font-serif font-semibold text-2xl text-primary mb-6">Shipping Information</h2>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">First Name</label><input value={form.firstName} onChange={e => setForm(f => ({...f, firstName: e.target.value}))} placeholder="Jane" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+                <div><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">Last Name</label><input value={form.lastName} onChange={e => setForm(f => ({...f, lastName: e.target.value}))} placeholder="Doe" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+              </div>
+              <div className="mb-4"><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">Address</label><input value={form.address} onChange={e => setForm(f => ({...f, address: e.target.value}))} placeholder="123 Botanist Way" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+              <div className="grid grid-cols-3 gap-4 mb-4">
+                <div className="col-span-1"><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">City</label><input value={form.city} onChange={e => setForm(f => ({...f, city: e.target.value}))} placeholder="Portland" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+                <div><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">State</label><select value={form.state} onChange={e => setForm(f => ({...f, state: e.target.value}))} className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"><option>OR</option><option>CA</option><option>WA</option><option>NY</option><option>TX</option></select></div>
+                <div><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">ZIP</label><input value={form.zip} onChange={e => setForm(f => ({...f, zip: e.target.value}))} placeholder="97201" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+              </div>
+              <label className="flex items-center gap-2 text-sm text-on-surface mb-8 cursor-pointer"><input type="checkbox" checked={form.save} onChange={e => setForm(f => ({...f, save: e.target.checked}))} className="accent-primary"/> Save this information for next time</label>
+              <hr className="border-outline-variant mb-8"/>
+              <h2 className="font-serif font-semibold text-2xl text-primary mb-5">Shipping Method</h2>
+              <div className="space-y-3 mb-8">
+                {[
+                  { val: 'eco', label: 'Eco-Standard Shipping', sub: 'Carbon-neutral delivery in 3–5 days', price: 'Free' },
+                  { val: 'express', label: 'Green Express', sub: 'Hand-delivered with zero packaging in 1–2 days', price: '$15.00' },
+                ].map(opt => (
+                  <div key={opt.val} onClick={() => setShippingMethod(opt.val)} className={`radio-option p-4 flex justify-between items-center ${shippingMethod === opt.val ? 'selected' : ''}`}>
+                    <div className="flex items-center gap-3">
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${shippingMethod === opt.val ? 'border-secondary bg-secondary' : 'border-outline-variant'}`}>
+                        {shippingMethod === opt.val && <div className="w-2 h-2 bg-white rounded-full"/>}
+                      </div>
+                      <div>
+                        <p className="font-medium text-sm text-primary">{opt.label}</p>
+                        <p className="text-xs text-on-surface-variant">{opt.sub}</p>
+                      </div>
+                    </div>
+                    <span className="font-semibold text-sm text-primary">{opt.price}</span>
+                  </div>
+                ))}
+              </div>
+              <button onClick={() => setStep(2)} className="btn-primary w-full py-4 rounded-lg font-semibold text-sm tracking-wide">Continue to Payment</button>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div>
+              <h2 className="font-serif font-semibold text-2xl text-primary mb-6">Payment Details</h2>
+              <div className="mb-4"><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">Card Number</label><input value={payment.card} onChange={e => setPayment(p => ({...p, card: e.target.value}))} placeholder="1234 5678 9012 3456" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+              <div className="mb-4"><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">Name on Card</label><input value={payment.name} onChange={e => setPayment(p => ({...p, name: e.target.value}))} placeholder="Jane Doe" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+              <div className="grid grid-cols-2 gap-4 mb-8">
+                <div><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">Expiry</label><input value={payment.expiry} onChange={e => setPayment(p => ({...p, expiry: e.target.value}))} placeholder="MM / YY" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+                <div><label className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-2 block">CVV</label><input value={payment.cvv} onChange={e => setPayment(p => ({...p, cvv: e.target.value}))} placeholder="123" className="w-full border border-outline-variant rounded-lg px-4 py-3 text-sm bg-white"/></div>
+              </div>
+              <div className="flex gap-3">
+                <button onClick={() => setStep(1)} className="btn-outline px-6 py-4 rounded-lg font-semibold text-sm">← Back</button>
+                <button onClick={() => setStep(3)} className="btn-primary flex-1 py-4 rounded-lg font-semibold text-sm tracking-wide">Review Order</button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div>
+              <h2 className="font-serif font-semibold text-2xl text-primary mb-6">Review Your Order</h2>
+              <div className="bg-surface-container-low rounded-xl p-6 mb-6">
+                <p className="text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-4">Shipping to</p>
+                <p className="text-sm text-primary font-medium">{form.firstName} {form.lastName}</p>
+                <p className="text-sm text-on-surface-variant">{form.address || '123 Botanist Way'}, {form.city || 'Portland'}, {form.state || 'OR'} {form.zip || '97201'}</p>
+                <p className="text-sm text-on-surface-variant mt-1">{shippingMethod === 'eco' ? 'Eco-Standard Shipping (Free)' : 'Green Express ($15.00)'}</p>
+              </div>
+              <div className="space-y-4 mb-6">
+                {items.map(i => (
+                  <div key={`${i.id}-${i.size}`} className="flex gap-4 items-center">
+                    <div className="w-14 h-14 rounded-lg overflow-hidden bg-white flex-shrink-0"><img src={i.image} alt={i.name} className="w-full h-full object-cover"/></div>
+                    <div className="flex-1"><p className="font-serif font-medium text-primary">{i.name}</p><p className="text-xs text-on-surface-variant">{i.size} · Qty: {i.qty}</p></div>
+                    <span className="font-semibold text-primary">${(i.price * i.qty).toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-3">
+                <button onClick={() => setStep(2)} className="btn-outline px-6 py-4 rounded-lg font-semibold text-sm">← Back</button>
+                <button onClick={() => setOrderPlaced(true)} className="btn-primary flex-1 py-4 rounded-lg font-semibold text-sm tracking-wide">Place Order · ${total.toFixed(2)}</button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Summary */}
+        <aside>
+          <div className="bg-surface-container-low rounded-xl p-7 sticky top-24">
+            <h3 className="font-serif font-semibold text-xl text-primary mb-5">Order Summary</h3>
+            <div className="space-y-4 mb-5">
+              {items.map(i => (
+                <div key={`${i.id}-${i.size}`} className="flex gap-3 items-center">
+                  <div className="w-14 h-14 rounded-lg overflow-hidden bg-white flex-shrink-0"><img src={i.image} alt={i.name} className="w-full h-full object-cover"/></div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-primary truncate">{i.name}</p>
+                    <p className="text-xs text-on-surface-variant">{i.size}</p>
+                  </div>
+                  <span className="text-sm font-semibold text-primary">${(i.price * i.qty).toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="border-t border-outline-variant pt-4 space-y-2">
+              <div className="flex justify-between text-sm"><span className="text-on-surface-variant">Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-on-surface-variant">Shipping</span><span className={shippingCost === 0 ? 'text-secondary font-medium' : ''}>{shippingCost === 0 ? 'Free' : `$${shippingCost}.00`}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-on-surface-variant">Tax</span><span>${tax}</span></div>
+              <div className="flex justify-between font-bold text-primary pt-2 border-t border-outline-variant">
+                <span className="font-serif">Total</span><span>${total.toFixed(2)}</span>
+              </div>
+            </div>
+            <div className="mt-5 p-4 bg-primary-fixed rounded-lg flex gap-2">
+              <span className="material-symbols-outlined text-secondary" style={{fontSize:18}}>eco</span>
+              <p className="text-xs text-on-surface leading-relaxed">Your purchase helps us plant 2 trees in urban reforestation projects. Thank you for growing with us.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────────────────────
+function App() {
+  const path = useRouter();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const renderPage = () => {
+    if (path === '#/' || path === '') return <HomePage/>;
+    if (path === '#/shop') return <ShopPage/>;
+    if (path.startsWith('#/product/')) return <ProductPage id={path.replace('#/product/', '')}/>;
+    if (path === '#/cart') return <CartPage/>;
+    if (path === '#/checkout') return <CheckoutPage/>;
+    return <HomePage/>;
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <DrawerMenu open={drawerOpen} onClose={() => setDrawerOpen(false)}/>
+      <Navbar onMenuOpen={() => setDrawerOpen(true)}/>
+      <main>{renderPage()}</main>
+      <Toast/>
+      {/* Mobile Bottom Nav */}
+      <nav className="md:hidden fixed bottom-0 w-full flex justify-around items-center py-3 bg-surface border-t border-outline-variant z-50">
+        {[
+          { icon: 'storefront', label: 'Shop', path: '#/shop' },
+          { icon: 'search', label: 'Search', path: '#/shop' },
+          { icon: 'local_shipping', label: 'Orders', path: '#/' },
+          { icon: 'shopping_bag', label: 'Cart', path: '#/cart', badge: true },
+        ].map(({ icon, label, path: p, badge }) => {
+          const { items } = store.getState();
+          const count = items.reduce((s, i) => s + i.qty, 0);
+          return (
+            <button key={label} onClick={() => navigate(p)} className={`flex flex-col items-center gap-0.5 ${window.location.hash === p ? 'text-primary' : 'text-outline'}`}>
+              <div className="relative">
+                <span className="material-symbols-outlined">{icon}</span>
+                {badge && count > 0 && <span className="absolute -top-1 -right-1 bg-secondary text-white text-xs w-4 h-4 rounded-full flex items-center justify-center font-bold">{count}</span>}
+              </div>
+              <span className="text-xs font-semibold tracking-wide">{label}</span>
+            </button>
+          );
+        })}
+      </nav>
+      <div className="h-16 md:hidden"/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
